@@ -3,6 +3,7 @@ package org.campuslab.bff.service;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.campuslab.bff.client.ReportClient;
 import org.campuslab.bff.dto.BookingHourlyMetricDTO;
+import org.campuslab.bff.dto.CycleTimeDTO;
 import org.campuslab.bff.dto.ResourceUsageMetricDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +38,23 @@ public class ReportService {
         List<ResourceUsageMetricDTO> metrics = response.getBody();
         logger.info("Métricas de uso de recursos obtenidas: {}", metrics != null ? metrics.size() : 0);
         return metrics != null ? metrics : List.of();
+    }
+
+    /**
+     * Tiempo de ciclo de los últimos 7 días. Si ms-report no responde devuelve un resumen vacío en vez de un error: es un
+     * KPI complementario y la pantalla de Reportería debe seguir funcionando. (Se maneja con try/catch y no con
+     * @CircuitBreaker porque las anotaciones de resilience4j no están activas en este BFF.)
+     */
+    public CycleTimeDTO getCycleTime() {
+        try {
+            ResponseEntity<CycleTimeDTO> response = reportClient.getCycleTime("last7d");
+            CycleTimeDTO cycleTime = response.getBody();
+            logger.info("Tiempo de ciclo obtenido: {} reservas devueltas", cycleTime != null ? cycleTime.returned() : 0);
+            return cycleTime != null ? cycleTime : CycleTimeDTO.empty(7);
+        } catch (Exception ex) {
+            logger.error("Error al obtener el tiempo de ciclo de ms-report", ex);
+            return CycleTimeDTO.empty(7);
+        }
     }
 
     public List<BookingHourlyMetricDTO> getHourlyMetricsFallback(Exception ex) {

@@ -4,6 +4,7 @@ import org.campuslab.bff.client.BookingsClient;
 import org.campuslab.bff.client.CatalogClient;
 import org.campuslab.bff.dto.BookingDTO;
 import org.campuslab.bff.dto.BookingHourlyMetricDTO;
+import org.campuslab.bff.dto.CycleTimeDTO;
 import org.campuslab.bff.dto.EquipmentStatusDTO;
 import org.campuslab.bff.dto.ResourceDTO;
 import org.campuslab.bff.dto.ResourceUsageMetricDTO;
@@ -76,6 +77,19 @@ public class ReportApiController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<ResourceUsageMetricDTO>> getTopResources() {
         return ResponseEntity.ok(reportService.getTopResources());
+    }
+
+    /**
+     * GET /api/report/cycle-time
+     * Tiempo de ciclo de las reservas (solicitud -> devolución) de los últimos
+     * 7 días. ms-report lo calcula con los resúmenes que ms-audit publica en
+     * el tópico Kafka audit.timeline. Sin datos (o ms-report caído) responde
+     * en cero, no con un error.
+     */
+    @GetMapping("/cycle-time")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<CycleTimeDTO> getCycleTime() {
+        return ResponseEntity.ok(reportService.getCycleTime());
     }
 
     /**
