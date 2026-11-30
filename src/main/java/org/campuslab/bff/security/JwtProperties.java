@@ -29,6 +29,11 @@ public class JwtProperties {
      */
     private String rolesClaim = "roles";
 
+    /**
+     * Scope delegado que el access token debe traer en el claim "scp".
+     */
+    private String requiredScope = "access_as_user";
+
     public List<String> getAudiences() {
         return audiences;
     }
@@ -43,5 +48,13 @@ public class JwtProperties {
 
     public void setRolesClaim(String rolesClaim) {
         this.rolesClaim = rolesClaim;
+    }
+
+    public String getRequiredScope() {
+        return requiredScope;
+    }
+
+    public void setRequiredScope(String requiredScope) {
+        this.requiredScope = requiredScope;
     }
 }

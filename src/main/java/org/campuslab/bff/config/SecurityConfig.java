@@ -115,10 +115,12 @@ public class SecurityConfig {
                 .jwt(jwt -> jwt
                     .jwtAuthenticationConverter(jwtAuthenticationConverter())
                 )
+                // Un token invalido o vencido lo rechaza este filtro: sin esto usaria su 401 con cuerpo vacio
+                .authenticationEntryPoint(authenticationEntryPoint)
+                .accessDeniedHandler(accessDeniedHandler)
             )
 
-            // 401/403 en JSON consistente (antes el entry point existía pero nunca
-            // se registraba: los 401 salían con cuerpo vacío)
+            // 401/403 en JSON consistente (tambien cuando la request no trae token)
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(authenticationEntryPoint)
                 .accessDeniedHandler(accessDeniedHandler)
