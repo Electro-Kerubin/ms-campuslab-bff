@@ -16,8 +16,11 @@ campuslab:
   security:
     jwt:
       audiences:
-        - api://${API_CLIENT_ID:campuslab-bff}
+        # Access token v2.0: "aud" es el clientId (GUID) de la App Registration que expone el scope
+        - ${API_CLIENT_ID:34af23ca-2be7-4f00-93bb-a6e711c38dba}
       roles-claim: roles
+      # Scope que debe venir en el claim "scp" (el id_token no lo trae y se rechaza)
+      required-scope: access_as_user
 
 server:
   port: ${SERVER_PORT:8080}
