@@ -1,5 +1,6 @@
 package org.campuslab.bff.client;
 
+import org.campuslab.bff.dto.StockMovementDTO;
 import org.campuslab.bff.dto.CategoryDTO;
 import org.campuslab.bff.dto.LabDTO;
 import org.campuslab.bff.dto.LabRequestDTO;
@@ -54,6 +55,9 @@ public interface CatalogClient {
 
     @PutMapping("/api/catalog/resources/{id}")
     ResponseEntity<ResourceDTO> updateResource(@PathVariable Long id, @RequestBody ResourceUpdateDTO resource);
+
+    @GetMapping("/api/catalog/resources/{id}/movements")
+    ResponseEntity<List<StockMovementDTO>> getStockMovements(@PathVariable Long id);
 
     @PutMapping("/api/catalog/resources/{id}/stock")
     ResponseEntity<ResourceDTO> adjustStock(@PathVariable Long id, @RequestBody StockUpdateDTO stock);

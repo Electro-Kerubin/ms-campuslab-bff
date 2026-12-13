@@ -14,6 +14,7 @@ public class BookingDTO {
     private Long resourceId;
     private String resourceNombre;
     private String studentEmail;
+    private String studentName;
     private String purpose;
     private String startTime;
     private String endTime;
@@ -54,6 +55,14 @@ public class BookingDTO {
 
     public void setStudentEmail(String studentEmail) {
         this.studentEmail = studentEmail;
+    }
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
     }
 
     public String getPurpose() {

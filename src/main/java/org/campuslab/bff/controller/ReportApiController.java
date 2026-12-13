@@ -11,11 +11,14 @@ import org.campuslab.bff.dto.ResourceUsageMetricDTO;
 import org.campuslab.bff.dto.UsageByHourDTO;
 import org.campuslab.bff.service.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -57,16 +60,33 @@ public class ReportApiController {
 
     private static final DateTimeFormatter HOUR_LABEL = DateTimeFormatter.ofPattern("HH");
 
+    /** Máximo de días de un rango from/to (el mismo límite que aplica ms-report). */
+    static final long MAX_RANGE_DAYS = 366;
+
+    /** Rango opcional: ambos o ninguno, from <= to y como máximo {@link #MAX_RANGE_DAYS} días. */
+    static boolean isValidRange(LocalDate from, LocalDate to) {
+        if (from == null && to == null) {
+            return true;
+        }
+        return from != null && to != null && !to.isBefore(from) && ChronoUnit.DAYS.between(from, to) + 1 <= MAX_RANGE_DAYS;
+    }
+
     /**
      * GET /api/report/kpis
-     * Reservas por hora en las últimas 24h, agrupadas por laboratorio
+     * Los tres endpoints de ms-report aceptan ?from=YYYY-MM-DD&to=YYYY-MM-DD (opcional, ambos días incluidos).
+     * Reservas por hora en las últimas 24h (o en el rango), agrupadas por laboratorio
      * (bookingsCount, avgCycleMinutes). Viene vacío si Kafka no está
      * corriendo o no hubo reservas nuevas en el rango.
      */
     @GetMapping("/kpis")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<List<BookingHourlyMetricDTO>> getHourlyMetrics() {
-        return ResponseEntity.ok(reportService.getHourlyMetrics());
+    public ResponseEntity<List<BookingHourlyMetricDTO>> getHourlyMetrics(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        if (!isValidRange(from, to)) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(reportService.getHourlyMetrics(from, to));
     }
 
     /**
@@ -75,8 +95,13 @@ public class ReportApiController {
      */
     @GetMapping("/top-resources")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<List<ResourceUsageMetricDTO>> getTopResources() {
-        return ResponseEntity.ok(reportService.getTopResources());
+    public ResponseEntity<List<ResourceUsageMetricDTO>> getTopResources(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        if (!isValidRange(from, to)) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(reportService.getTopResources(from, to));
     }
 
     /**
@@ -88,8 +113,13 @@ public class ReportApiController {
      */
     @GetMapping("/cycle-time")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<CycleTimeDTO> getCycleTime() {
-        return ResponseEntity.ok(reportService.getCycleTime());
+    public ResponseEntity<CycleTimeDTO> getCycleTime(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        if (!isValidRange(from, to)) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(reportService.getCycleTime(from, to));
     }
 
     /**

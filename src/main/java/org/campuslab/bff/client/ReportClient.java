@@ -25,15 +25,29 @@ import java.util.List;
 )
 public interface ReportClient {
 
+    /*
+     * from / to (YYYY-MM-DD, ambos días incluidos) son opcionales: si vienen, ms-report filtra por ese rango y
+     * range se ignora. Feign omite los parámetros nulos.
+     */
+
     /** range solo admite "last24h" (único valor que acepta el backend real). */
     @GetMapping("/api/report/kpis")
-    ResponseEntity<List<BookingHourlyMetricDTO>> getHourlyMetrics(@RequestParam String range);
+    ResponseEntity<List<BookingHourlyMetricDTO>> getHourlyMetrics(
+            @RequestParam("range") String range,
+            @RequestParam(value = "from", required = false) String from,
+            @RequestParam(value = "to", required = false) String to);
 
     /** range solo admite "last7d" (único valor que acepta el backend real). */
     @GetMapping("/api/report/top-resources")
-    ResponseEntity<List<ResourceUsageMetricDTO>> getTopResources(@RequestParam String range);
+    ResponseEntity<List<ResourceUsageMetricDTO>> getTopResources(
+            @RequestParam("range") String range,
+            @RequestParam(value = "from", required = false) String from,
+            @RequestParam(value = "to", required = false) String to);
 
     /** range admite "last24h", "last7d" y "last30d". Tiempo de ciclo de las reservas (tópico audit.timeline). */
     @GetMapping("/api/report/cycle-time")
-    ResponseEntity<CycleTimeDTO> getCycleTime(@RequestParam String range);
+    ResponseEntity<CycleTimeDTO> getCycleTime(
+            @RequestParam("range") String range,
+            @RequestParam(value = "from", required = false) String from,
+            @RequestParam(value = "to", required = false) String to);
 }

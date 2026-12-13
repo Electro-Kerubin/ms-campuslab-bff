@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -26,7 +28,13 @@ public class ReportService {
 
     @CircuitBreaker(name = "reportService", fallbackMethod = "getHourlyMetricsFallback")
     public List<BookingHourlyMetricDTO> getHourlyMetrics() {
-        ResponseEntity<List<BookingHourlyMetricDTO>> response = reportClient.getHourlyMetrics("last24h");
+        return getHourlyMetrics(null, null);
+    }
+
+    /** Reservas por hora en el rango [from, to] (días completos). Sin rango: últimas 24 h. */
+    @CircuitBreaker(name = "reportService", fallbackMethod = "getHourlyMetricsFallback")
+    public List<BookingHourlyMetricDTO> getHourlyMetrics(LocalDate from, LocalDate to) {
+        ResponseEntity<List<BookingHourlyMetricDTO>> response = reportClient.getHourlyMetrics("last24h", iso(from), iso(to));
         List<BookingHourlyMetricDTO> metrics = response.getBody();
         logger.info("Métricas horarias obtenidas: {}", metrics != null ? metrics.size() : 0);
         return metrics != null ? metrics : List.of();
@@ -34,7 +42,13 @@ public class ReportService {
 
     @CircuitBreaker(name = "reportService", fallbackMethod = "getTopResourcesFallback")
     public List<ResourceUsageMetricDTO> getTopResources() {
-        ResponseEntity<List<ResourceUsageMetricDTO>> response = reportClient.getTopResources("last7d");
+        return getTopResources(null, null);
+    }
+
+    /** Uso de recursos en el rango [from, to] (días completos). Sin rango: últimos 7 días. */
+    @CircuitBreaker(name = "reportService", fallbackMethod = "getTopResourcesFallback")
+    public List<ResourceUsageMetricDTO> getTopResources(LocalDate from, LocalDate to) {
+        ResponseEntity<List<ResourceUsageMetricDTO>> response = reportClient.getTopResources("last7d", iso(from), iso(to));
         List<ResourceUsageMetricDTO> metrics = response.getBody();
         logger.info("Métricas de uso de recursos obtenidas: {}", metrics != null ? metrics.size() : 0);
         return metrics != null ? metrics : List.of();
@@ -46,15 +60,33 @@ public class ReportService {
      * @CircuitBreaker porque las anotaciones de resilience4j no están activas en este BFF.)
      */
     public CycleTimeDTO getCycleTime() {
+        return getCycleTime(null, null);
+    }
+
+    /** Tiempo de ciclo en el rango [from, to] (días completos). Sin rango: últimos 7 días. */
+    public CycleTimeDTO getCycleTime(LocalDate from, LocalDate to) {
+        int days = from != null && to != null ? (int) ChronoUnit.DAYS.between(from, to) + 1 : 7;
         try {
-            ResponseEntity<CycleTimeDTO> response = reportClient.getCycleTime("last7d");
+            ResponseEntity<CycleTimeDTO> response = reportClient.getCycleTime("last7d", iso(from), iso(to));
             CycleTimeDTO cycleTime = response.getBody();
             logger.info("Tiempo de ciclo obtenido: {} reservas devueltas", cycleTime != null ? cycleTime.returned() : 0);
-            return cycleTime != null ? cycleTime : CycleTimeDTO.empty(7);
+            return cycleTime != null ? cycleTime : CycleTimeDTO.empty(days);
         } catch (Exception ex) {
             logger.error("Error al obtener el tiempo de ciclo de ms-report", ex);
-            return CycleTimeDTO.empty(7);
+            return CycleTimeDTO.empty(days);
         }
+    }
+
+    private static String iso(LocalDate date) {
+        return date != null ? date.toString() : null;
+    }
+
+    public List<BookingHourlyMetricDTO> getHourlyMetricsFallback(LocalDate from, LocalDate to, Exception ex) {
+        return getHourlyMetricsFallback(ex);
+    }
+
+    public List<ResourceUsageMetricDTO> getTopResourcesFallback(LocalDate from, LocalDate to, Exception ex) {
+        return getTopResourcesFallback(ex);
     }
 
     public List<BookingHourlyMetricDTO> getHourlyMetricsFallback(Exception ex) {
