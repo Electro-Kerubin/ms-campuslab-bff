@@ -1,5 +1,6 @@
 package org.campuslab.bff.controller;
 
+import org.campuslab.bff.dto.StockMovementDTO;
 import org.campuslab.bff.dto.CategoryDTO;
 import org.campuslab.bff.dto.LabDTO;
 import org.campuslab.bff.dto.LabRequestDTO;
@@ -103,6 +104,12 @@ public class CatalogApiController {
     public ResponseEntity<ResourceDTO> updateResource(@PathVariable Long id, @RequestBody ResourceUpdateDTO body) {
         ResourceDTO updated = catalogService.updateResource(id, body);
         return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/resources/{id}/movements")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
+    public ResponseEntity<List<StockMovementDTO>> getStockMovements(@PathVariable Long id) {
+        return ResponseEntity.ok(catalogService.getStockMovements(id));
     }
 
     @PutMapping("/resources/{id}/stock")

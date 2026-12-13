@@ -6,6 +6,8 @@ public class StockUpdateDTO {
     private Integer delta;
     private Long referenceBookingId;
     private String note;
+    private Boolean increaseTotal;
+    private Boolean decreaseTotal;
 
     public StockUpdateDTO() {
     }
@@ -38,5 +40,21 @@ public class StockUpdateDTO {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public Boolean getIncreaseTotal() {
+        return increaseTotal;
+    }
+
+    public void setIncreaseTotal(Boolean increaseTotal) {
+        this.increaseTotal = increaseTotal;
+    }
+
+    public Boolean getDecreaseTotal() {
+        return decreaseTotal;
+    }
+
+    public void setDecreaseTotal(Boolean decreaseTotal) {
+        this.decreaseTotal = decreaseTotal;
     }
 }

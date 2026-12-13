@@ -12,7 +12,8 @@ public class BookingHourlyMetricDTO {
     private Long labId;
     private String bucketHour;
     private Integer bookingsCount;
-    private String avgCycleMinutes;
+    /** Número (minutos) o null. Antes era String: llegaba como texto al frontend y los promedios se concatenaban. */
+    private Double avgCycleMinutes;
 
     public BookingHourlyMetricDTO() {
     }
@@ -41,11 +42,11 @@ public class BookingHourlyMetricDTO {
         this.bookingsCount = bookingsCount;
     }
 
-    public String getAvgCycleMinutes() {
+    public Double getAvgCycleMinutes() {
         return avgCycleMinutes;
     }
 
-    public void setAvgCycleMinutes(String avgCycleMinutes) {
+    public void setAvgCycleMinutes(Double avgCycleMinutes) {
         this.avgCycleMinutes = avgCycleMinutes;
     }
 }
