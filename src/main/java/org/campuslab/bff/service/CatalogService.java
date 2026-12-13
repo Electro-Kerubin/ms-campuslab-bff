@@ -1,5 +1,6 @@
 package org.campuslab.bff.service;
 
+import org.campuslab.bff.dto.StockMovementDTO;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.campuslab.bff.client.CatalogClient;
 import org.campuslab.bff.dto.CategoryDTO;
@@ -81,6 +82,11 @@ public class CatalogService {
     @CircuitBreaker(name = "catalogService", fallbackMethod = "updateResourceFallback")
     public ResourceDTO updateResource(Long id, ResourceUpdateDTO resource) {
         return catalogClient.updateResource(id, resource).getBody();
+    }
+
+    // Sin fallback: un error no debe verse como "no hay movimientos"
+    public List<StockMovementDTO> getStockMovements(Long id) {
+        return catalogClient.getStockMovements(id).getBody();
     }
 
     @CircuitBreaker(name = "catalogService", fallbackMethod = "adjustStockFallback")
